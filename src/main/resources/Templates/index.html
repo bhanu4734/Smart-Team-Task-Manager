@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ProjectBoard – Smart Team Task Manager</title>
+    <style>
+        :root {
+          --bg: #e8f5fd;
+          --card: #fafdff;
+          --muted: #43769b;
+          --accent: #329bda;
+          --accent-hover: #287dc2;
+          --gradient: linear-gradient(120deg, #d6ecfa 0%, #fafdff 60%, #d1edff 100%);
+          --intro-gradient: linear-gradient(90deg, #eaf6ff 0%, #daf2ff 100%);
+          --shadow: 0 4px 36px rgba(44,130,220,0.12), 0 2px 14px rgba(60,170,220,0.09);
+          --card-radius: 12px;
+          --button-radius: 6px;
+          --transition: 0.16s;
+        }
+
+        body {
+                 margin: 0;
+                 font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+                 min-height: 100vh;
+
+                 /* background image */
+                 background: url("src/main/resources/static/images/App.png") no-repeat center center fixed;
+                 background-size: cover;
+
+                 color: #212a2e;
+        }
+
+
+        .container {
+          width: 97vw;
+          max-width: 1800px;
+          margin: 0 auto;
+          padding: 0 18px 38px 18px;
+        }
+
+        .intro-section {
+          margin-bottom: 12px;
+          padding: 32px 32px 18px 32px;
+          background: var(--intro-gradient);
+          border-radius: 16px;
+          box-shadow: 0 6px 38px #99d3f629;
+          position: relative;
+          animation: introFade 0.8s ease;
+          overflow: hidden;
+        }
+        @keyframes introFade {
+            from { opacity:0; transform: translateY(-18px);}
+            to   { opacity:1; transform: translateY(0);}
+        }
+        .intro-title {
+          font-weight: 900;
+          font-size: 2.55rem;
+          color: #0d537a;
+          letter-spacing: 0.035em;
+          text-shadow: 0 8px 36px #77b6e173;
+          display: flex;
+          align-items: center;
+          gap:14px;
+        }
+        .intro-title::before {
+          content: " ";
+          font-size:2.45rem;
+          filter: drop-shadow(1px 2px 5px #96e4ff65);
+        }
+        .intro-desc {
+          font-size: 1.15rem;
+          color: #4b7f9e;
+          letter-spacing: 0.025em;
+          margin-top: 7px;
+          margin-bottom: 4px;
+          font-weight: 400;
+        }
+        .intro-features {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 22px;
+          margin-top: 12px;
+          font-size: 16px;
+          color: #2a659c;
+        }
+        .intro-features span {
+          background: #e4f3ffad;
+          border-radius: 7px;
+          padding: 6px 13px;
+          box-shadow: 0px 2px 12px #9ad3ff26;
+          font-weight: 600;
+          letter-spacing: 0.013em;
+          transition: box-shadow .2s;
+        }
+        .intro-features span:hover { box-shadow: 0 1px 24px #a6eaff4d; background: #eafdff; }
+
+        .topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+        }
+        .search {
+          background: #fff;
+          border: 1.5px solid #cfe6fa;
+          padding: 9px 16px;
+          border-radius: 8px;
+          color: var(--muted);
+          min-width: 260px;
+          font-size: 15px;
+          box-shadow: 0 2px 10px #d6effc1e;
+          transition: var(--transition);
+        }
+        .search:focus { box-shadow: 0 2px 20px #b5e0ff49; outline: none; border-color: #67b8ea; }
+        .tabs {
+          display: flex;
+          gap: 30px;
+          margin-top: 19px;
+          border-bottom: 2.3px solid #bde1fc;
+          padding-bottom: 7px;
+        }
+        .tab {
+          padding: 8px 14px;
+          font-size: 16px;
+          color: var(--muted);
+          cursor: pointer;
+          user-select: none;
+          transition: var(--transition);
+          border-radius: 8px 8px 0 0;
+          position: relative;
+        }
+        .tab.active {
+          color: var(--accent);
+          border-bottom: 3.7px solid var(--accent);
+          font-weight: 700;
+          background: #ebf8ffEE;
+          box-shadow: 0 2px 20px #bde1fc19;
+        }
+
+        .status-row {
+          display: flex;
+          gap: 33px;
+          margin-top: 16px;
+          align-items: center;
+        }
+        .status-item {
+          display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 15px;
+        }
+        .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+        .dot.ongoing { background: #2a95f6; }
+        .dot.completed { background: #3fbc8b; }
+        .dot.upcoming { background: #fdc425; }
+        .dot.paused { background: #ff7575; }
+
+        .grid {
+          display: grid;
+          grid-template-columns: 2.5fr 370px;
+          gap: 29px;
+          margin-top: 25px;
+        }
+
+        .tasks {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+          gap: 16px;
+          min-height: 340px;
+          align-content: start;
+          grid-auto-rows: 180px;
+          transition: var(--transition);
+        }
+
+        .task-card {
+          background: var(--card);
+          border-radius: var(--card-radius);
+          padding: 18px 17px 12px 17px;
+          min-height: 130px;
+          box-shadow: var(--shadow);
+          border: 1.7px solid #cde7fa;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          font-size: 14px;
+          position: relative;
+          overflow: hidden;
+          transition: transform 0.14s, box-shadow 0.12s, border-color 0.18s;
+          backdrop-filter: blur(1.2px);
+          cursor: pointer;
+          opacity: 0;
+          animation: cardFadeIn .7s ease forwards;
+        }
+        @keyframes cardFadeIn {
+          from { opacity:0; transform: scale(0.96);}
+          to   { opacity:1; transform: scale(1);}
+        }
+        .task-card:hover {
+          transform: translateY(-3px) scale(1.042);
+          box-shadow: 0 12px 44px #80cbff2b, 0 4px 12px #bbeaff39;
+          border-color: #73bde1;
+          z-index: 2;
+        }
+
+        .task-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 5px;
+        }
+        .task-title {
+          font-weight: 700;
+          font-size: 17px;
+          color: #1864a1;
+          letter-spacing: 0.01em;
+          margin-right: 6px;
+        }
+        .task-status {
+          padding: 2px 9px 2.5px 9px;
+          border-radius: 7px;
+          font-size: 12.5px;
+          font-weight: 600;
+          color: #fff;
+          min-width: 66px;
+          text-align: center;
+          box-shadow: 0 1px 4px #219beb19;
+        }
+        .task-status.ONGOING { background: #2a95f6; }
+        .task-status.COMPLETED { background: #3fbc8b; }
+        .task-status.UPCOMING { background: #fdc425; color: #354455;}
+        .task-status.PAUSED { background: #ff7575; }
+
+        .task-desc {
+          font-size: 13px;
+          color: #6093aa;
+          margin: 6px 0;
+          line-height: 1.5;
+        }
+
+        .task-footer {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 13px;
+          color: #5e8caf;
+        }
+
+        .task-actions {
+          margin-top: 10px;
+          display: flex;
+          gap: 7px;
+        }
+        .task-actions button {
+          font-size: 13px;
+          padding: 7px 14px;
+          border: none;
+          border-radius: var(--button-radius);
+          cursor: pointer;
+          background: #e6f4ff;
+          color: #296da0;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+          transition: var(--transition);
+          box-shadow: 0 2px 6px #bde1fc19;
+        }
+        .task-actions .edit { background: #44b6fa; color: #fff;}
+        .task-actions .edit:hover { background: #038bcf; }
+        .task-actions .delete { background: #fa5353; color: #fff;}
+        .task-actions .delete:hover { background: #b91c1c; }
+
+        .placeholder {
+          opacity: 0.25;
+          pointer-events: none;
+          background: repeating-linear-gradient(135deg, #e6f5ff 0 14px, #fff 15px 22px);
+          border: 1.5px dashed #bee8fc;
+        }
+        .placeholder > div {
+          height: 100%; display: flex; align-items: center; justify-content: center; color: #89bfc9;
+          font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
+        }
+
+        .card {
+          background: var(--card);
+          padding: 24px 24px 20px 24px;
+          border-radius: var(--card-radius);
+          border: 2px solid #cde7fa;
+          box-shadow: var(--shadow);
+          width: 100%;
+          min-height: 300px;
+          transition: var(--transition);
+          animation: cardFadeIn .8s ease;
+        }
+        label {
+          display: block;
+          margin-top: 8px;
+          margin-bottom: 3px;
+          color: #267;
+          font-size: 13.4px;
+          letter-spacing: 0.01em;
+          font-weight: 600;
+        }
+        input[type="text"], textarea, select, input[type="date"] {
+          width: 100%;
+          padding: 10px 11px;
+          border-radius: 8px;
+          border: 1.7px solid #b4e0fc;
+          background: #f2f8fd;
+          color: #222;
+          font-size: 14.4px;
+          transition: var(--transition);
+        }
+        textarea { min-height: 70px; resize: vertical; }
+        input[type="text"]:focus, textarea:focus, select:focus, input[type="date"]:focus {
+          outline: none; border-color: #49a3eb; background: #e2f5ff;
+        }
+        .btn {
+          display: inline-block;
+          padding: 11px 21px;
+          border-radius: var(--button-radius);
+          border: none;
+          cursor: pointer;
+          background: var(--accent);
+          color: #fff;
+          margin-top: 8px;
+          transition: var(--transition);
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0.01em;
+          box-shadow: 0 1px 6px #bee7ff44;
+        }
+        .btn:active { transform: scale(0.98);}
+        .btn:hover { background: var(--accent-hover); }
+        .btn.secondary { background: #e1eaff; color: #196690; font-weight: 600;}
+        .btn.secondary:hover {background: #b6d7fa; color: #215e7d;}
+
+        .completed-check { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+        .completed-check label { margin: 0; font-size: 13px; color: #227; font-weight: 700;}
+
+        @media (max-width: 1250px) {
+          .container { padding: 8px; }
+          .grid { grid-template-columns: 1fr; }
+          .card { margin-top: 28px;}
+        }
+        @media (max-width: 900px) {
+          .tasks { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+          .topbar { flex-direction: column; align-items: start; gap: 7px;}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="intro-section">
+        <div class="intro-title">ProjectBoard – Smart Team Task Manager</div>
+        <div class="intro-desc">
+            Organize, prioritize, and collaborate on all your team's work with interactive Kanban cards, live status filters, and easy search.<br>
+            Add tasks, set deadlines, edit priorities, and monitor progress—all in one place. Streamline your workflow—from daily todos to complex projects!
+        </div>
+        <div class="intro-features">
+            <span>➤ Instantly Add/Edit Tasks</span>
+            <span>➤ Drag & Drop Kanban Cards</span>
+            <span>➤ Set Priority and Due Dates</span>
+            <span>➤ Filter by Status & Search</span>
+            <span>➤ Mobile Responsive Design</span>
+        </div>
+    </div>
+
+    <div class="topbar">
+        <div></div>
+        <div style="display:flex; gap:12px; align-items:center;">
+            <input id="search" class="search" placeholder="Search tasks by title or description..." />
+            <select id="sortSelect" class="small" title="Sort">
+                <option value="none">Sort: None</option>
+                <option value="due_asc">Due date ↑</option>
+                <option value="due_desc">Due date ↓</option>
+                <option value="priority">Priority (H→L)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+        <div class="tab active" data-status="ALL">All Task</div>
+        <div class="tab" data-status="ONGOING">On Going</div>
+        <div class="tab" data-status="COMPLETED">Completed</div>
+        <div class="tab" data-status="UPCOMING">Upcoming</div>
+        <div class="tab" data-status="PAUSED">Paused</div>
+    </div>
+    <div class="status-row">
+        <div class="status-item"><span class="dot ongoing"></span> On Going <strong style="margin-left:6px;" id="ongoingCount">0</strong></div>
+        <div class="status-item"><span class="dot completed"></span> Completed <strong style="margin-left:6px;" id="completedCount">0</strong></div>
+        <div class="status-item"><span class="dot upcoming"></span> Upcoming <strong style="margin-left:6px;" id="upcomingCount">0</strong></div>
+        <div class="status-item"><span class="dot paused"></span> Paused <strong style="margin-left:6px;" id="pausedCount">0</strong></div>
+    </div>
+    <div class="grid">
+
+        <div class="tasks" id="taskContainer"></div>
+
+        <div class="card">
+            <h3 id="formTitle">Create Task</h3>
+            <form id="taskForm" autocomplete="off">
+                <input type="hidden" id="taskId">
+                <label for="title">Title</label>
+                <input id="title" type="text" placeholder="Task title" required />
+                <label for="description">Description</label>
+                <textarea id="description" placeholder="Short description"></textarea>
+                <label for="status">Status</label>
+                <select id="status">
+                    <option value="ONGOING">On Going</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="UPCOMING">Upcoming</option>
+                    <option value="PAUSED">Paused</option>
+                </select>
+                <label for="priority">Priority</label>
+                <select id="priority">
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM" selected>Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+                <label for="dueDate">Due date</label>
+                <input id="dueDate" type="date" />
+                <div class="completed-check">
+                    <input type="checkbox" id="isCompleted" />
+                    <label for="isCompleted">Mark as Completed</label>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:14px;">
+                    <button class="btn" type="submit" id="saveBtn">Save</button>
+                    <button class="btn secondary" type="button" id="resetBtn">Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    const API = "http://localhost:8080/api/tasks";
+    let tasks = [];
+    let currentFilter = "ALL";
+    const minCards = 6;
+
+    const $ = id => document.getElementById(id);
+    const formatDate = d => {
+      if(!d) return "";
+      return d.split('T')[0];
+    };
+    async function fetchTasks(){
+      try{
+        const res = await fetch(API);
+        if(!res.ok) throw new Error("Failed to fetch tasks");
+        tasks = await res.json();
+        updateCounts();
+        render();
+      }catch(err){
+        console.error(err);
+        alert("Error fetching tasks: " + err.message);
+      }
+    }
+    function render(){
+      const container = $("taskContainer");
+      container.innerHTML = "";
+      const q = $("search").value.trim().toLowerCase();
+      let list = tasks.slice();
+
+      if(currentFilter !== "ALL"){
+        list = list.filter(t => t.status === currentFilter);
+      }
+
+      if(q){
+        list = list.filter(t =>
+          (t.title || "").toLowerCase().includes(q) ||
+          (t.description || "").toLowerCase().includes(q)
+        );
+      }
+
+      const sortMode = $("sortSelect").value;
+      if(sortMode === "due_asc"){
+        list.sort((a,b) => (a.dueDate || "").localeCompare(b.dueDate || ""));
+      } else if(sortMode === "due_desc"){
+        list.sort((a,b) => (b.dueDate || "").localeCompare(a.dueDate || ""));
+      } else if(sortMode === "priority"){
+        const rank = p => p === "HIGH" ? 3 : p === "MEDIUM" ? 2 : 1;
+        list.sort((a,b) => rank(b.priority) - rank(a.priority));
+      }
+      for(const t of list){
+        const card = document.createElement("div");
+        card.className = "task-card";
+        if(t.status === "COMPLETED") card.style.opacity = "0.78";
+        card.innerHTML = `
+          <div class="task-header">
+            <div class="task-title">${escapeHtml(t.title || "")}</div>
+            <div class="task-status ${t.status}">${t.status}</div>
+          </div>
+          <div class="task-desc">
+            ${escapeHtml((t.description || "").slice(0,120))}${(t.description && t.description.length>120) ? '...' : ''}
+          </div>
+          <div class="task-footer">
+            <span>Priority: <strong>${t.priority || "-"}</strong></span>
+            <span>Due: ${t.dueDate ? formatDate(t.dueDate) : "-"}</span>
+          </div>
+          <div class="task-actions">
+            <button class="edit" onclick="onEdit(${t.id})">Edit</button>
+            <button class="delete" onclick="onDelete(${t.id})">Delete</button>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+      if (list.length < minCards) {
+        for (let i = list.length; i < minCards; i++) {
+          const placeholder = document.createElement("div");
+          placeholder.className = "task-card placeholder";
+          placeholder.innerHTML = "<div>Empty</div>";
+          container.appendChild(placeholder);
+        }
+      }
+    }
+    function escapeHtml(str){
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function updateCounts(){
+      $("ongoingCount").innerText = tasks.filter(t => t.status === "ONGOING").length;
+      $("completedCount").innerText = tasks.filter(t => t.status === "COMPLETED").length;
+      $("upcomingCount").innerText = tasks.filter(t => t.status === "UPCOMING").length;
+      $("pausedCount").innerText = tasks.filter(t => t.status === "PAUSED").length;
+    }
+    async function saveTask(e){
+      e.preventDefault();
+      const id = $("taskId").value;
+      let statusVal = $("status").value;
+      if($("isCompleted").checked){
+        statusVal = "COMPLETED";
+      }
+      const payload = {
+        title: $("title").value.trim(),
+        description: $("description").value.trim(),
+        status: statusVal,
+        priority: $("priority").value,
+        dueDate: $("dueDate").value || null
+      };
+      try{
+        let res;
+        if(id){
+          res = await fetch(API + "/" + id, {
+            method: "PUT",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(API, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify(payload)
+          });
+        }
+        if(!res.ok){
+          const txt = await res.text();
+          throw new Error(txt || "Server error");
+        }
+        await fetchTasks();
+        resetForm();
+      }catch(err){
+        console.error(err);
+        alert("Save failed: " + err.message);
+      }
+    }
+    async function onEdit(id){
+      try{
+        const res = await fetch(API + "/" + id);
+        if(!res.ok) throw new Error("Failed to fetch task");
+        const t = await res.json();
+        $("taskId").value = t.id;
+        $("title").value = t.title || "";
+        $("description").value = t.description || "";
+        $("status").value = t.status || "ONGOING";
+        $("priority").value = t.priority || "MEDIUM";
+        $("dueDate").value = t.dueDate ? formatDate(t.dueDate) : "";
+        $("isCompleted").checked = (t.status === "COMPLETED");
+        $("formTitle").innerText = "Edit Task";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }catch(err){
+        console.error(err);
+        alert("Could not load task: " + err.message);
+      }
+    }
+    async function onDelete(id){
+      if(!confirm("Delete this task?")) return;
+      try{
+        const res = await fetch(API + "/" + id, { method: "DELETE" });
+        if(!res.ok) throw new Error("Delete failed");
+        await fetchTasks();
+      }catch(err){
+        console.error(err);
+        alert("Delete failed: " + err.message);
+      }
+    }
+    function resetForm(){
+      $("taskForm").reset();
+      $("taskId").value = "";
+      $("isCompleted").checked = false;
+      $("formTitle").innerText = "Create Task";
+    }
+    document.getElementById("taskForm").addEventListener("submit", saveTask);
+    document.getElementById("resetBtn").addEventListener("click", resetForm);
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("sortSelect").addEventListener("change", render);
+    document.getElementById("tabs").addEventListener("click", (ev) => {
+      const t = ev.target.closest(".tab");
+      if(!t) return;
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      currentFilter = t.getAttribute("data-status") || "ALL";
+      render();
+    });
+    fetchTasks();
+</script>
+</body>
+</html>
