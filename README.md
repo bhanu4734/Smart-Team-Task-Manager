@@ -48,7 +48,7 @@ task-manager/
 - Java 22  
 - Spring Boot 3.x  
 - Spring Data JPA  
-- H2 / MySQL (configurable)
+- Postgres SQL
 - Maven
 
 ### 📡 REST API Endpoints
