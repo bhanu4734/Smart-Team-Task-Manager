@@ -31,9 +31,9 @@ public class TaskService {
         return repository.findById(id).map(task -> {
             task.setTitle(updatedTask.getTitle());
             task.setDescription(updatedTask.getDescription());
-            task.setStatus(updatedTask.getStatus());   // ✅ FIXED
-            task.setPriority(updatedTask.getPriority()); // added
-            task.setDueDate(updatedTask.getDueDate());   // added
+            task.setStatus(updatedTask.getStatus());   
+            task.setPriority(updatedTask.getPriority()); 
+            task.setDueDate(updatedTask.getDueDate());   
             return repository.save(task);
         }).orElse(null);
     }
