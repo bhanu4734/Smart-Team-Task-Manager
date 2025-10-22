@@ -27,7 +27,7 @@ public class Task {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // --- ENUMS ---
+
     public enum Status {
         ONGOING,
         COMPLETED,
@@ -41,7 +41,7 @@ public class Task {
         LOW
     }
 
-    // --- Constructors ---
+    
     public Task() {
     }
 
@@ -53,7 +53,7 @@ public class Task {
         this.dueDate = dueDate;
     }
 
-    // --- Getters & Setters ---
+
     public Long getId() {
         return id;
     }
@@ -110,7 +110,7 @@ public class Task {
         return updatedAt;
     }
 
-    // --- Lifecycle Hooks (auto timestamps) ---
+    
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -122,7 +122,7 @@ public class Task {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // --- toString (for debugging/logging) ---
+    
     @Override
     public String toString() {
         return "Task{" +
